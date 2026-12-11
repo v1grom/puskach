@@ -314,7 +314,8 @@ and documentation, but the binary exits with an error there.
 
 Tagged versions are built by GitHub Actions and attached to the
 [Releases](https://github.com/v1grom/puskach/releases) page as `pusk.exe`
-together with a `pusk.exe.sha256` checksum.
+together with a `pusk.exe.sha256` checksum. The binary links the C runtime
+statically, so the Microsoft Visual C++ Redistributable is not required.
 
 ### Build from source
 
@@ -623,7 +624,8 @@ Service работает от имени SYSTEM. Конфиг загружает
 
 Версии с тегом собираются в GitHub Actions и публикуются на странице
 [Releases](https://github.com/v1grom/puskach/releases) как `pusk.exe`
-вместе с контрольной суммой `pusk.exe.sha256`.
+вместе с контрольной суммой `pusk.exe.sha256`. Бинарник статически линкует
+C runtime, поэтому Microsoft Visual C++ Redistributable не требуется.
 
 ### Сборка из исходников
 
