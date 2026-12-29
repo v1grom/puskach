@@ -47,6 +47,8 @@ pub enum UpdaterError {
 
     /// Application is not registered in the config
     AppNotRegistered(String),
+    /// Saved deploy source is missing or no longer valid
+    StoredSourceUnavailable { app: String, path: PathBuf },
 }
 
 /// Convenience alias for [`UpdaterError`] results
@@ -68,6 +70,9 @@ impl fmt::Display for UpdaterError {
             Self::ExecutableNotFound => write!(f, "{}", localization::err_executable_not_found()),
             Self::Registry(msg) => write!(f, "{}\n{}", localization::err_registry(), msg),
             Self::AppNotRegistered(app) => write!(f, "{}", localization::err_app_not_registered(app)),
+            Self::StoredSourceUnavailable { app, path } => {
+                write!(f, "{}", localization::err_stored_source_unavailable(app, path))
+            }
         }
     }
 }

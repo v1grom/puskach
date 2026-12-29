@@ -128,6 +128,7 @@ pub fn build_cli() -> Command {
     let file_arg = |help: &'static str| {
         Arg::new("file")
             .long("file")
+            .conflicts_with("dir")
             .help(help)
     };
 
@@ -707,6 +708,22 @@ mod tests {
                 assert!(!force);
             }
             _ => panic!("expected Deploy command"),
+        }
+    }
+
+    #[test]
+    fn cli_rejects_dir_with_file() {
+        for command in ["init", "deploy"] {
+            let result = build_cli().try_get_matches_from([
+                "pusk",
+                command,
+                "myapp",
+                "--dir",
+                r"C:\builds\myapp",
+                "--file",
+                r"C:\builds\myapp\myapp.exe",
+            ]);
+            assert!(result.is_err(), "{command} accepted --dir with --file");
         }
     }
 

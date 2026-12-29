@@ -3,4 +3,5 @@ target/
 *.swo
 .idea/
 .vscode/
+.serena/
 *.rs.bk

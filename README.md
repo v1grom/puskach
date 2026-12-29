@@ -112,6 +112,19 @@ pusk deploy myapp --version 4.2.0
 pusk deploy myapp --dir "C:\builds\myapp-4.2.0"
 ```
 
+#### Remembered source
+
+An explicit `--dir` or `--file` passed to `init` or `deploy` is saved as
+`source_dir` in `[apps.X]` after a successful deployment. Later `pusk deploy myapp`
+automatically uses that saved directory and executable name; pass `--dir` or
+`--file` again to switch the app to another source.
+
+`--dir` and `--file` are mutually exclusive. Moving remains the default (use
+`--copy` to keep the source), so the next build must recreate the source at the
+same path before the next deploy. If the saved source is missing, `pusk` reports
+an error instead of silently falling back to `<pusk_dir>/<app>`. The implicit
+`<pusk_dir>/<app>` source is not saved.
+
 #### Launch arguments
 
 Persist default launch arguments for an app with `init`/`deploy` (stored in `[apps.X].args`), using `--` to mark the start of the argument list:
@@ -188,6 +201,7 @@ prefetch_on_launch = false     # copy a missing version to cache on launch
 exe_name = "myapp.exe"
 current_version = "1.1.0"
 args = []
+source_dir = "C:\\builds\\myapp"   # saved after explicit --dir/--file
 
 [apps.otherapp]
 exe_name = "otherapp.exe"
@@ -434,6 +448,19 @@ pusk deploy myapp --version 4.2.0
 pusk deploy myapp --dir "C:\builds\myapp-4.2.0"
 ```
 
+#### Запоминание источника
+
+Явно указанные в `init` или `deploy` параметры `--dir` / `--file` после успешного
+деплоя сохраняются в `[apps.X].source_dir` вместе с именем exe. Следующий
+`pusk deploy myapp` автоматически берёт сохранённый каталог; чтобы сменить
+источник, снова укажите `--dir` или `--file`.
+
+`--dir` и `--file` взаимоисключающие. Перемещение остаётся поведением по
+умолчанию (`--copy` сохраняет исходник), поэтому перед следующим деплоем сборка
+должна снова создать файлы по тому же пути. Если сохранённый источник
+отсутствует, `pusk` сообщает об ошибке и не переключается молча на
+`<pusk_dir>/<app>`. Неявный источник `<pusk_dir>/<app>` не запоминается.
+
 #### Аргументы запуска
 
 Аргументы по умолчанию для приложения сохраняются в `[apps.X].args` через `init`/`deploy` — используйте `--`, чтобы обозначить начало списка аргументов:
@@ -508,6 +535,7 @@ prefetch_on_launch = false     # копировать отсутствующую
 exe_name = "myapp.exe"
 current_version = "1.1.0"
 args = []
+source_dir = "C:\\builds\\myapp"   # сохраняется после явного --dir/--file
 ```
 
 Переменные окружения (`%VAR%`) в `cache_root` раскрываются автоматически.

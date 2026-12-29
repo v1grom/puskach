@@ -107,7 +107,11 @@ fn run() -> Result<()> {
                     Ok(versions) => format!("[{}]", versions.join(", ")),
                     Err(e) => format!("N/A ({})", localization::warn_smb_unavailable(&e.to_string())),
                 };
-                println!("{}: current={}, available={}", name, current, available);
+                let source = app_config.source_dir.as_deref().unwrap_or("default");
+                println!(
+                    "{}: current={}, available={}, source={}",
+                    name, current, available, source
+                );
             }
         }
         Commands::Launch { app, version, args, wait } => {

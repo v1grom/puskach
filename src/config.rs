@@ -31,6 +31,7 @@
 //! exe_name = "myapp.exe"
 //! current_version = "1.0.0"
 //! args = []
+//! source_dir = "C:\\builds\\myapp"   # optional, remembered explicit source
 //! ```
 
 use crate::cache::CacheManager;
@@ -106,6 +107,9 @@ pub struct AppConfig {
     /// Дополнительные аргументы
     #[serde(default)]
     pub args: Vec<String>,
+    /// Каталог, явно указанный при init/deploy (запоминается для следующих запусков)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_dir: Option<String>,
 }
 
 impl Default for Config {
@@ -238,6 +242,7 @@ impl Config {
                 exe_name: format!("{app}.exe"),
                 current_version: String::new(),
                 args: Vec::new(),
+                source_dir: None,
             })
             .current_version = version.to_string();
     }
@@ -311,6 +316,7 @@ mod tests {
                 exe_name: "myapp.exe".to_string(),
                 current_version: "1.0.0".to_string(),
                 args: vec![],
+                source_dir: None,
             },
         );
         Config {
@@ -554,5 +560,35 @@ current_version = "1.0.0"
         assert!(loaded.general.wait_for_start);
         assert_eq!(loaded.general.startup_timeout_seconds, 15);
         assert!(loaded.general.prefetch_on_launch);
+    }
+
+    #[test]
+    fn source_dir_defaults_to_none_when_absent() {
+        let text = r#"
+[general]
+smb_root = "\\\\server\\share\\App"
+cache_root = "%LOCALAPPDATA%\\pusk\\cache"
+check_interval_seconds = 300
+[apps.myapp]
+exe_name = "myapp.exe"
+current_version = "1.0.0"
+"#;
+        let cfg: Config = toml::from_str(text).unwrap();
+        assert!(cfg.get_app("myapp").unwrap().source_dir.is_none());
+    }
+
+    #[test]
+    fn source_dir_roundtrip() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("test.toml");
+        let mut cfg = test_config();
+        cfg.apps.get_mut("myapp").unwrap().source_dir =
+            Some(r"C:\builds\myapp".to_string());
+        cfg.save(&path).unwrap();
+        let loaded = Config::load(&path).unwrap();
+        assert_eq!(
+            loaded.get_app("myapp").unwrap().source_dir.as_deref(),
+            Some(r"C:\builds\myapp")
+        );
     }
 }

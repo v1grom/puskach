@@ -127,6 +127,19 @@ pub fn err_app_not_registered(app: &str) -> String {
     }
 }
 
+pub fn err_stored_source_unavailable(app: &str, path: &std::path::Path) -> String {
+    match lang() {
+        Lang::Ru => format!(
+            "Сохранённый источник для '{app}' недоступен: {}\nУкажите новый источник через --dir или --file.",
+            path.display()
+        ),
+        Lang::En => format!(
+            "Saved source for '{app}' is unavailable: {}\nSpecify a new source with --dir or --file.",
+            path.display()
+        ),
+    }
+}
+
 // ── User-facing output ────────────────────────────────────────────────────────
 
 pub fn msg_app_initialized(app: &str) -> String {
@@ -189,15 +202,15 @@ pub fn cmd_init_app_help() -> &'static str {
 
 pub fn cmd_init_file_help() -> &'static str {
     match lang() {
-        Lang::Ru => "Путь к exe-файлу (по умолчанию: <pusk_dir>/<APP>/<APP>.exe)",
-        Lang::En => "Path to exe (default: <pusk_dir>/<APP>/<APP>.exe)",
+        Lang::Ru => "Путь к exe-файлу; запоминается как источник (по умолчанию: <pusk_dir>/<APP>/<APP>.exe)",
+        Lang::En => "Path to exe; remembered as the source (default: <pusk_dir>/<APP>/<APP>.exe)",
     }
 }
 
 pub fn cmd_init_dir_help() -> &'static str {
     match lang() {
-        Lang::Ru => "Путь к директории для деплоя (взаимоисключающе с --file)",
-        Lang::En => "Path to directory to deploy (mutually exclusive with --file)",
+        Lang::Ru => "Путь к директории для деплоя; запоминается как источник (взаимоисключающе с --file)",
+        Lang::En => "Path to directory to deploy; remembered as the source (mutually exclusive with --file)",
     }
 }
 
@@ -399,15 +412,15 @@ pub fn cmd_deploy_app_help() -> &'static str {
 
 pub fn cmd_deploy_file_help() -> &'static str {
     match lang() {
-        Lang::Ru => "Путь к новому exe (по умолчанию: <pusk_dir>/<app>/<app>.exe)",
-        Lang::En => "Path to the new exe (default: <pusk_dir>/<app>/<app>.exe)",
+        Lang::Ru => "Путь к новому exe; запоминается как источник (по умолчанию: сохранённый источник или <pusk_dir>/<app>/<app>.exe)",
+        Lang::En => "Path to the new exe; remembered as the source (default: saved source or <pusk_dir>/<app>/<app>.exe)",
     }
 }
 
 pub fn cmd_deploy_dir_help() -> &'static str {
     match lang() {
-        Lang::Ru => "Путь к директории для деплоя (взаимоисключающе с --file)",
-        Lang::En => "Path to directory to deploy (mutually exclusive with --file)",
+        Lang::Ru => "Путь к директории для деплоя; запоминается как источник (взаимоисключающе с --file)",
+        Lang::En => "Path to directory to deploy; remembered as the source (mutually exclusive with --file)",
     }
 }
 
